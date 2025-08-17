@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: multi-tool-mcp:latest
+    container_name: multi-tool-mcp-server
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    # MCPサーバーはSTDIO経由で通信するため、ポートマッピングは不要
