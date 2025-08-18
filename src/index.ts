@@ -7,6 +7,7 @@ import {
   ListToolsRequestSchema,
   Tool,
 } from '@modelcontextprotocol/sdk/types.js';
+import { deflateSync, inflateSync } from 'zlib';
 
 const server = new Server(
   {
@@ -44,6 +45,34 @@ const TOOLS: Tool[] = [
         encoded: {
           type: 'string',
           description: 'The Base64 encoded text to decode',
+        },
+      },
+      required: ['encoded'],
+    },
+  },
+  {
+    name: 'deflate_base64_encode',
+    description: 'Compress text using deflate and encode to Base64',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: {
+          type: 'string',
+          description: 'The text to compress and encode',
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'base64_decode_inflate',
+    description: 'Decode Base64 and decompress using inflate',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        encoded: {
+          type: 'string',
+          description: 'The Base64 encoded compressed text',
         },
       },
       required: ['encoded'],
@@ -96,6 +125,51 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       } catch (error) {
         throw new Error(`Failed to decode Base64: ${error}`);
+      }
+    }
+
+    case 'deflate_base64_encode': {
+      const text = args?.text as string;
+      if (!text) {
+        throw new Error('Text parameter is required');
+      }
+      
+      try {
+        const compressed = deflateSync(Buffer.from(text, 'utf-8'));
+        const encoded = compressed.toString('base64');
+        return {
+          content: [
+            {
+              type: 'text',
+              text: encoded,
+            },
+          ],
+        };
+      } catch (error) {
+        throw new Error(`Failed to compress and encode: ${error}`);
+      }
+    }
+
+    case 'base64_decode_inflate': {
+      const encoded = args?.encoded as string;
+      if (!encoded) {
+        throw new Error('Encoded parameter is required');
+      }
+      
+      try {
+        const compressed = Buffer.from(encoded, 'base64');
+        const decompressed = inflateSync(compressed);
+        const text = decompressed.toString('utf-8');
+        return {
+          content: [
+            {
+              type: 'text',
+              text: text,
+            },
+          ],
+        };
+      } catch (error) {
+        throw new Error(`Failed to decode and decompress: ${error}`);
       }
     }
 

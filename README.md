@@ -5,6 +5,8 @@ Dockerで動作するSTDIO型のModel Context Protocol (MCP)サーバーです�
 ## 機能
 
 - **Base64エンコード/デコード**: テキストのBase64形式への変換と復元
+- **Deflate圧縮 + Base64エンコード**: テキストをDeflate圧縮してからBase64エンコード
+- **Base64デコード + Inflate解凍**: Base64デコードしてからInflate解凍
 
 ## プロジェクト構成
 
@@ -41,16 +43,16 @@ npm start
 
 ```bash
 # Dockerイメージのビルド
-docker-compose build
+docker compose build
 
 # コンテナの起動
-docker-compose up -d
+docker compose up -d
 
 # ログの確認
-docker-compose logs -f
+docker compose logs -f
 
 # コンテナの停止
-docker-compose down
+docker compose down
 ```
 
 ### 単体のDockerコンテナとして実行
@@ -132,6 +134,44 @@ Base64形式のテキストをデコードします。
 ```
 
 **レスポンス:** `Hello, World!`
+
+### deflate_base64_encode
+
+テキストをDeflate圧縮してからBase64形式にエンコードします。長いテキストの効率的な保存・転送に適しています。
+
+**パラメータ:**
+- `text` (string, required): 圧縮してエンコードするテキスト
+
+**例:**
+```json
+{
+  "tool": "deflate_base64_encode",
+  "arguments": {
+    "text": "This is a long text that will be compressed before encoding..."
+  }
+}
+```
+
+**レスポンス:** 圧縮されBase64エンコードされた文字列
+
+### base64_decode_inflate
+
+Base64形式のテキストをデコードしてからInflate解凍します。
+
+**パラメータ:**
+- `encoded` (string, required): デコードして解凍するBase64文字列
+
+**例:**
+```json
+{
+  "tool": "base64_decode_inflate",
+  "arguments": {
+    "encoded": "eJwLSS0uUSguKSpNLiktSlWyUoKiVIWS1OISACYcC1k="
+  }
+}
+```
+
+**レスポンス:** 解凍されたオリジナルテキスト
 
 ## 開発
 
